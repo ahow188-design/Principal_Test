@@ -1,0 +1,8 @@
+// 無外部依賴產生真正的 PNG PWA 圖示（192 / 512）。
+const fs=require('node:fs');const zlib=require('node:zlib');
+function crc(buf){let c=0xffffffff;for(const b of buf){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+function chunk(type,data){const t=Buffer.from(type);const len=Buffer.alloc(4);len.writeUInt32BE(data.length);const check=Buffer.alloc(4);check.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([len,t,data,check]);}
+const polygon=[[126,166],[190,213],[256,128],[322,213],[386,166],[359,336],[153,336]];
+function inside(x,y){let result=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const [xi,yi]=polygon[i],[xj,yj]=polygon[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)result=!result;}return result;}
+function png(size){const raw=Buffer.alloc((size*4+1)*size);for(let y=0;y<size;y++){for(let x=0;x<size;x++){const xx=x*512/size,yy=y*512/size;const cross=(xx>=248&&xx<=264&&yy>=244&&yy<=303)||(xx>=226&&xx<=286&&yy>=265&&yy<=281);const gold=(inside(xx,yy)&&!cross)||(xx>=165&&xx<=347&&yy>=357&&yy<=377);const col=gold?[234,196,123]:[16,26,46];const p=y*(size*4+1)+1+x*4;raw[p]=col[0];raw[p+1]=col[1];raw[p+2]=col[2];raw[p+3]=255;}}const h=Buffer.alloc(13);h.writeUInt32BE(size);h.writeUInt32BE(size,4);h[8]=8;h[9]=6;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
+if(require.main===module){fs.mkdirSync('public',{recursive:true});for(const size of [192,512])fs.writeFileSync(`public/icon-${size}.png`,png(size));console.log('PWA icons ready');}module.exports={png};

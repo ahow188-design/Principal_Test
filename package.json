@@ -1,0 +1,30 @@
+{
+  "name": "principal-quest-mobile",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/icons.cjs && vite --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/check-content.cjs && node --test tests/core.test.cjs tests/import.test.cjs tests/pwa.test.cjs",
+    "build": "node scripts/check-content.cjs && tsc --noEmit && node scripts/icons.cjs && vite build && node scripts/build-sw.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:e2e": "playwright test",
+    "check:content": "node scripts/check-content.cjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.2",
+    "@playwright/test": "^1.56.1"
+  }
+}
