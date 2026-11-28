@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||url.origin!==self.location.origin||!url.pathname.startsWith(BASE))return;
  e.respondWith(caches.open(CACHE).then(async c=>{
-  const cached=await c.match(e.request);if(cached)return cached;
+  const cached=await c.match(e.request,{ignoreVary:true});if(cached)return cached;
   try{return await fetch(e.request);}catch(error){
    if(e.request.mode==='navigate'){const shell=await c.match(BASE+'index.html');if(shell)return shell;}
    return Response.error();
