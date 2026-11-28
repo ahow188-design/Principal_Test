@@ -1,5 +1,8 @@
 import {test,expect,type Page} from '@playwright/test';
-import questions from '../src/data/questions.json';
+import { readFileSync } from 'node:fs';
+const questions = JSON.parse(
+  readFileSync(new URL('../src/data/questions.json', import.meta.url), 'utf8')
+);
 const q=questions[0];
 test('PWA安裝資訊與Service Worker位於目前部署路徑',async({page,baseURL})=>{await page.goto('./');await page.getByRole('navigation').getByRole('button',{name:'設定',exact:true}).click();await expect(page.getByText('✓ 離線資源已準備完成')).toBeVisible();const expected=new URL(baseURL!).pathname;const config=await page.evaluate(async()=>{const link=document.querySelector<HTMLLinkElement>('link[rel=manifest]')!;const manifest=await (await fetch(link.href)).json();const registrations=await navigator.serviceWorker.getRegistrations();return {manifest,href:link.href,scopes:registrations.map(r=>new URL(r.scope).pathname)};});expect(new URL(config.manifest.start_url,config.href).pathname).toBe(expected);expect(config.scopes).toContain(expected);for(const icon of config.manifest.icons){const response=await page.request.get(new URL(icon.src,config.href).href);expect(response.ok()).toBe(true);expect(response.headers()['content-type']).toContain('image/png');}});
 async function saved(page:Page){await expect(page.locator('.save-state')).toContainText('已儲存於此裝置');}
